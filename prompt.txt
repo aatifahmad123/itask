@@ -1,0 +1,397 @@
+# Project: iTask – Team Task Management Application
+
+Act as a senior full-stack engineer and build a complete, functional web application called **iTask**.
+
+This is an educational project intended to help me understand full-stack development, authentication, role-based access control, database integration, API development, Docker, and Kubernetes.
+
+Build an actual working application, not just a UI prototype.
+
+## 1. Technology Stack
+
+Use the following stack:
+
+**Frontend**
+- React.js with TypeScript
+- Vite
+- Tailwind CSS
+- React Router
+- Axios for API communication
+
+**Backend**
+- Python FastAPI
+- SQLAlchemy ORM
+- Alembic for database migrations
+- Pydantic for validation
+- JWT-based authentication
+- bcrypt or Argon2 for password hashing
+
+**Database**
+- PostgreSQL
+
+**Infrastructure**
+- Docker
+- Docker Compose
+- Kubernetes manifests (for future deployment and learning)
+
+Keep the architecture modular, clean, and beginner-friendly.
+
+## 2. Application Roles
+
+There are three roles:
+
+### Admin
+The admin manages users and team configuration.
+
+Permissions:
+- Access the admin dashboard.
+- Create users.
+- Edit user details.
+- Delete or deactivate users.
+- Assign users to teams.
+- Assign roles (Admin, Lead, Member).
+- Set initial passwords.
+- View all teams and users.
+- View all tasks across teams.
+
+When creating a user, the admin must provide:
+- Full Name
+- Email
+- Password
+- Team Name
+- Role
+
+The admin should be able to create a new team or select an existing team.
+
+### Team Lead
+The team lead manages tasks for members belonging to their own team.
+
+Permissions:
+- Access the lead dashboard.
+- View all tasks within their team.
+- Add new tasks.
+- Edit existing tasks.
+- Delete tasks.
+- Assign tasks to team members.
+- Update task status and remarks.
+- View team members.
+
+A lead must not be able to manage users or tasks belonging to another team.
+
+### Team Member
+Members have read-only access.
+
+Permissions:
+- Access the member dashboard.
+- View tasks belonging to their team.
+- See who assigned each task.
+- View assigned dates, due dates, status, and remarks.
+
+Members must not be able to add, edit, delete, or reassign tasks.
+
+## 3. Authentication
+
+Create a simple, clean login page.
+
+Login fields:
+- Email
+- Password
+
+Requirements:
+- Authenticate users against PostgreSQL.
+- Use JWT access tokens.
+- Hash passwords before storing them.
+- Implement protected routes.
+- Implement role-based authorization on both frontend and backend.
+- Redirect users based on their roles after login:
+  - Admin → Admin Dashboard
+  - Lead → Lead Dashboard
+  - Member → Member Dashboard
+- Provide a logout feature.
+- Handle invalid credentials and expired sessions gracefully.
+
+Never store passwords in plaintext.
+
+## 4. Task Management
+
+Create a task management module.
+
+Each task must have the following fields:
+
+| Field | Description |
+|---|---|
+| Task ID | Unique identifier |
+| Task | Task title or description |
+| Assigned To | Team member |
+| Assigned Date | Date task was assigned |
+| Due Date | Task deadline |
+| Status | Current task status |
+| Remarks | Additional comments |
+
+Status options:
+- Not Started
+- In Progress
+- Completed
+- On Hold
+
+Features:
+- Create task.
+- Edit task.
+- Delete task.
+- View task details.
+- Search tasks.
+- Filter by status.
+- Filter by assigned member.
+- Sort by assigned date and due date.
+
+Only Team Leads can perform task creation, editing, and deletion.
+
+Enforce all permissions at the backend API level. Hiding buttons in the frontend is not sufficient.
+
+When creating a task, the lead should only be able to assign it to members belonging to their own team.
+
+## 5. Dashboards
+
+Create separate dashboards for each role.
+
+### Admin Dashboard
+Display:
+- Total users
+- Total teams
+- Total leads
+- Total members
+- Total tasks
+- Recent users
+
+Include a user management table with Add, Edit, and Delete actions.
+
+### Lead Dashboard
+Display:
+- Total team tasks
+- Completed tasks
+- In-progress tasks
+- Pending tasks
+- Overdue tasks
+
+Below the summary, display a task management table with:
+- Task
+- Assigned To
+- Assigned Date
+- Due Date
+- Status
+- Remarks
+- Actions
+
+Include an Add Task button and Edit/Delete actions.
+
+### Member Dashboard
+Display:
+- Total assigned team tasks
+- Completed tasks
+- In-progress tasks
+- Pending tasks
+
+Show a read-only task table.
+
+Do not display any task modification controls to members.
+
+## 6. UI/UX Design
+
+Use the attached screenshot as the primary visual reference.
+
+The application should predominantly use orange and white.
+
+Color palette:
+- Primary Orange: #E85D05
+- Secondary Orange: #ED7539
+- Main Background: #FFFAF6
+- White: #FFFFFF
+- Primary Text: #2B211B
+
+Design guidelines:
+- Clean, modern, minimal interface.
+- Orange sidebar or navigation elements.
+- White/off-white content background.
+- Orange primary action buttons.
+- Rounded buttons and cards.
+- Subtle borders and shadows.
+- Clear typography.
+- Consistent spacing.
+- Responsive layout for desktop and mobile.
+
+Create a consistent visual identity for iTask.
+
+The login page should be simple and professional, with the iTask logo/name and email/password fields.
+
+Dashboards should use a sidebar for navigation and a top navigation bar containing the page title and logged-in user's information.
+
+Avoid unnecessary animations and excessive gradients.
+
+## 7. Database Design
+
+Use PostgreSQL.
+
+Create the following entities:
+
+**Users**
+- id
+- name
+- email (unique)
+- hashed_password
+- role
+- team_id
+- is_active
+- created_at
+- updated_at
+
+**Teams**
+- id
+- name
+- created_at
+
+**Tasks**
+- id
+- title
+- assigned_to (user_id)
+- assigned_by (lead user_id)
+- team_id
+- assigned_date
+- due_date
+- status
+- remarks
+- created_at
+- updated_at
+
+Define appropriate foreign keys, relationships, constraints, and indexes.
+
+Use Alembic migrations to manage schema changes.
+
+Seed the database with an initial admin account through environment variables or a dedicated seed script. Do not hardcode production credentials.
+
+## 8. Backend API Structure
+
+Create REST APIs following clean conventions.
+
+Suggested endpoints:
+
+Authentication:
+- POST /api/auth/login
+- GET /api/auth/me
+
+Users:
+- GET /api/users
+- POST /api/users
+- PUT /api/users/{id}
+- DELETE /api/users/{id}
+
+Teams:
+- GET /api/teams
+- POST /api/teams
+- PUT /api/teams/{id}
+- DELETE /api/teams/{id}
+
+Tasks:
+- GET /api/tasks
+- GET /api/tasks/{id}
+- POST /api/tasks
+- PUT /api/tasks/{id}
+- DELETE /api/tasks/{id}
+
+Implement role-based access checks and team-level data isolation in the backend.
+
+Use appropriate HTTP status codes and consistent error responses.
+
+## 9. Docker Setup
+
+Create:
+- Dockerfile for frontend.
+- Dockerfile for backend.
+- docker-compose.yml.
+- PostgreSQL service.
+- Environment variable configuration using .env.
+
+I should be able to start the complete application locally using:
+
+docker compose up --build
+
+The frontend, backend, and database should communicate correctly through Docker networking.
+
+Persist PostgreSQL data using Docker volumes.
+
+Provide a .env.example file without real credentials.
+
+## 10. Kubernetes Setup
+
+Since this project is also for learning Kubernetes, create a separate `k8s/` directory.
+
+Include:
+- PostgreSQL Deployment and Service.
+- Backend Deployment and Service.
+- Frontend Deployment and Service.
+- ConfigMaps.
+- Secrets (using placeholder values).
+- PersistentVolumeClaim for PostgreSQL.
+- Ingress configuration (optional).
+
+Keep Kubernetes deployment separate from the initial Docker Compose workflow.
+
+Provide instructions for deploying locally using Minikube or another local Kubernetes cluster.
+
+## 11. Project Structure and Documentation
+
+Use a clean folder structure separating frontend, backend, database, Docker, and Kubernetes configurations.
+
+Create a comprehensive README.md containing:
+- Project overview.
+- Architecture explanation.
+- Technology stack.
+- Prerequisites.
+- Installation instructions.
+- Environment variable setup.
+- Database migration instructions.
+- Initial admin setup.
+- How to run locally.
+- How to access the application.
+- API documentation.
+- Docker instructions.
+- Kubernetes deployment instructions.
+
+FastAPI's Swagger documentation should be accessible at `/docs`.
+
+## 12. Important Development Guidelines
+
+1. Build a functional end-to-end application.
+2. Do not use mock data as a substitute for backend integration.
+3. Connect every form and button to actual functionality.
+4. Implement proper frontend and backend validation.
+5. Enforce authorization on every protected API.
+6. Prevent users from accessing data outside their authorized team.
+7. Use reusable React components.
+8. Keep backend code modular with separate routers, models, schemas, and services.
+9. Handle loading states, empty states, and errors properly.
+10. Do not overengineer. This is a basic educational application, not an enterprise SaaS product.
+
+## 13. Development Execution Plan
+
+Build the project in the following order:
+
+Phase 1: Project setup and database configuration.
+
+Phase 2: Backend models, migrations, authentication, and authorization.
+
+Phase 3: Admin functionality and user/team management.
+
+Phase 4: Lead functionality and task CRUD operations.
+
+Phase 5: Member read-only dashboard.
+
+Phase 6: Frontend integration and UI polishing.
+
+Phase 7: Docker Compose setup and end-to-end testing.
+
+Phase 8: Kubernetes manifests and documentation.
+
+After each phase, verify that the implemented functionality works before proceeding.
+
+At the end, test all three roles and verify that unauthorized operations are rejected by the backend.
+
+**Final objective:** Deliver a fully functional iTask application that I can run locally using Docker Compose, explore through its three different user roles, and subsequently deploy using Kubernetes for learning purposes.

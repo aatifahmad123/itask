@@ -1,0 +1,32 @@
+# iTask: non-secret settings for the backend (which also serves the frontend).
+# Use it in the backend Deployment's container with:
+#   envFrom:
+#     - configMapRef: { name: itask-config }
+# Apply:  kubectl apply -n <namespace> -f k8s/configmap.yaml
+# Pods read these only at start-up: after changing a value, run  kubectl rollout restart deploy/<backend>
+#
+# NOT here: JWT_SECRET_KEY and SUPER_ADMIN_NAME / _EMAIL / _PASSWORD are in the Secret itask-secrets
+# (k8s/secret.yaml), loaded next to this one:  - secretRef: { name: itask-secrets }
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: itask-config
+  labels:
+    app: itask
+data:
+  # URL prefix of everything: app /genai-dev/, API /genai-dev/api/..., docs /genai-dev/docs.
+  # The frontend in backend/static is BUILT for this prefix (frontend/vite.config.ts): changing it here alone
+  # breaks the app. Ingress/probes must use it too (e.g. health check: /genai-dev/api/health on port 8000).
+  BASE_PATH: "/genai-dev"
+
+  # SQLite database file. Mount a PersistentVolumeClaim at /app/data, or all data is lost when the pod restarts.
+  # Run ONE backend replica (SQLite has a single writer) with strategy Recreate.
+  DATABASE_URL: "sqlite:////app/data/itask.db"
+
+  # Login tokens: lifetime in minutes, and signing algorithm.
+  ACCESS_TOKEN_EXPIRE_MINUTES: "60"
+  JWT_ALGORITHM: "HS256"
+
+  # Browser origins allowed to call the API from ANOTHER site. The app and API share one origin, so none are
+  # needed; add e.g. "https://other.example.com" (comma-separated) only if a different site calls the API.
+  CORS_ORIGINS: ""

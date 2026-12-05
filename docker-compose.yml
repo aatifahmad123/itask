@@ -1,0 +1,31 @@
+# First build the frontend into backend/static:  cd frontend && npm run build
+# Then start:  docker compose up --build
+# App: http://localhost:8000/genai-dev/   API docs: http://localhost:8000/genai-dev/docs
+# The backend serves the API and the built frontend. Every URL starts with /genai-dev.
+
+services:
+  backend:
+    build: ./backend
+    image: itask-backend:latest
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: sqlite:////app/data/itask.db
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-60}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+      # First start only: creates the Super Admin while the database has none. Ignored afterwards.
+      SUPER_ADMIN_NAME: ${SUPER_ADMIN_NAME:-Administrator}
+      SUPER_ADMIN_EMAIL: ${SUPER_ADMIN_EMAIL:-}
+      SUPER_ADMIN_PASSWORD: ${SUPER_ADMIN_PASSWORD:-}
+    volumes:
+      - sqlite_data:/app/data   # the SQLite database file survives container restarts and rebuilds
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/genai-dev/api/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  sqlite_data:

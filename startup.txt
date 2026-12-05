@@ -1,0 +1,38 @@
+iTask - start the application locally
+=====================================
+
+Prerequisite: Docker Desktop must be running.
+
+From the project root (the folder containing docker-compose.yml), run:
+
+    cd frontend && npm install && npm run build && cd ..     # builds the app into backend/static
+    docker compose up --build
+
+Then open:
+    App:       http://localhost:8000/genai-dev/
+    API docs:  http://localhost:8000/genai-dev/docs
+
+The backend serves both the API and the built frontend. Every URL starts with /genai-dev.
+After changing the frontend, run "npm run build" again, then "docker compose up --build".
+
+Log in as the Super Admin. On the very first start (empty database) it is created from
+SUPER_ADMIN_EMAIL / SUPER_ADMIN_PASSWORD in .env; after that those lines are not used and can be removed.
+Change the Super Admin's password on their Profile page. Lost it? Reset it with:
+
+    docker compose exec backend python -m app.reset_super_admin
+
+
+First time only (skip if .env already exists):
+
+    cp .env.example .env        # then edit the values in .env
+
+Optional demo data (sample teams, leads, members and tasks; password Demo@12345):
+
+    docker compose exec backend python -m app.seed_demo
+
+Stop the application:
+
+    docker compose down         # keeps your data
+
+Database: SQLite, stored in the "sqlite_data" Docker volume (file /app/data/itask.db in the backend).
+Backup:   docker compose cp backend:/app/data/itask.db ./itask-backup.db

@@ -3,9 +3,9 @@ import axios, { AxiosError } from "axios";
 export const TOKEN_KEY = "itask_token";
 
 /**
- * Shared Axios instance. Requests go to /genai-dev/api/... on the same origin (the app's base path,
+ * Shared Axios instance. Requests go to /genai-dev/itask/api/... on the same origin (the app's base path,
  * import.meta.env.BASE_URL, joined with the "/api/..." paths in api/index.ts):
- * - in dev (npm run dev), Vite proxies /genai-dev/api to the backend
+ * - in dev (npm run dev), Vite proxies /genai-dev/itask/api to the backend
  * - built (npm run build), the backend serves the app itself, so it is the same server
  * Set VITE_API_URL (including the prefix) to call a different origin directly.
  */

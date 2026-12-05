@@ -14,10 +14,10 @@ metadata:
   labels:
     app: itask
 data:
-  # URL prefix of everything: app /genai-dev/, API /genai-dev/api/..., docs /genai-dev/docs.
+  # URL prefix of everything: app /genai-dev/itask/, API /genai-dev/itask/api/..., docs /genai-dev/itask/docs.
   # The frontend in backend/static is BUILT for this prefix (frontend/vite.config.ts): changing it here alone
-  # breaks the app. Ingress/probes must use it too (e.g. health check: /genai-dev/api/health on port 8000).
-  BASE_PATH: "/genai-dev"
+  # breaks the app. Ingress/probes must use it too (e.g. health check: /genai-dev/itask/api/health on port 8000).
+  BASE_PATH: "/genai-dev/itask"
 
   # SQLite database file. Mount a PersistentVolumeClaim at /app/data, or all data is lost when the pod restarts.
   # Run ONE backend replica (SQLite has a single writer) with strategy Recreate.

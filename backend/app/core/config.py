@@ -7,7 +7,7 @@ class Settings(BaseSettings):
 
     # URL prefix of every backend route: <BASE_PATH>/api/..., <BASE_PATH>/docs, <BASE_PATH>/openapi.json.
     # The frontend is built for the same prefix (frontend/vite.config.ts `base`): change both together.
-    BASE_PATH: str = "/genai-dev"
+    BASE_PATH: str = "/genai-dev/itask"
 
     # Database
     DATABASE_URL: str = "sqlite:///./data/itask.db"

@@ -9,10 +9,10 @@ From the project root (the folder containing docker-compose.yml), run:
     docker compose up --build
 
 Then open:
-    App:       http://localhost:8000/genai-dev/
-    API docs:  http://localhost:8000/genai-dev/docs
+    App:       http://localhost:8000/genai-dev/itask/
+    API docs:  http://localhost:8000/genai-dev/itask/docs
 
-The backend serves both the API and the built frontend. Every URL starts with /genai-dev.
+The backend serves both the API and the built frontend. Every URL starts with /genai-dev/itask.
 After changing the frontend, run "npm run build" again, then "docker compose up --build".
 
 Log in as the Super Admin. On the very first start (empty database) it is created from

@@ -1,8 +1,8 @@
-"""Serve the built React app (frontend `npm run build` -> backend/static) under BASE_PATH, e.g. /genai-dev/.
+"""Serve the built React app (frontend `npm run build` -> backend/static) under BASE_PATH, e.g. /genai-dev/itask/.
 
 - <BASE>/<file that exists in static/>  -> that file (hashed files in assets/ are cached for a year)
 - <BASE>/api/... that matched no route   -> JSON 404, never the app
-- any other <BASE>/... path              -> index.html, so React Router can show the page (/genai-dev/admin/teams)
+- any other <BASE>/... path              -> index.html, so React Router can show the page (/genai-dev/itask/admin/teams)
 - / and <BASE> (no slash)                -> redirect to <BASE>/
 Register this AFTER the API routers: routes are matched in order, so API and docs routes win.
 """

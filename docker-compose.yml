@@ -1,7 +1,7 @@
 # First build the frontend into backend/static:  cd frontend && npm run build
 # Then start:  docker compose up --build
-# App: http://localhost:8000/genai-dev/   API docs: http://localhost:8000/genai-dev/docs
-# The backend serves the API and the built frontend. Every URL starts with /genai-dev.
+# App: http://localhost:8000/genai-dev/itask/   API docs: http://localhost:8000/genai-dev/itask/docs
+# The backend serves the API and the built frontend. Every URL starts with /genai-dev/itask.
 
 services:
   backend:
@@ -22,7 +22,7 @@ services:
     ports:
       - "8000:8000"
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/genai-dev/api/health')"]
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/genai-dev/itask/api/health')"]
       interval: 10s
       timeout: 5s
       retries: 10

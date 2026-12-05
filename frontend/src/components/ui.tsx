@@ -52,7 +52,7 @@ export const PRESET_AVATARS = ["fox", "deer", "koala", "owl", "shark", "cat", "r
   src: `/avatars/${name}.png`,
 }));
 
-/** Browser URL of a stored avatar: built-in "/avatars/x.png" lives under the app's base path (/genai-dev/). */
+/** Browser URL of a stored avatar: built-in "/avatars/x.png" lives under the app's base path (/genai-dev/itask/). */
 function avatarUrl(src: string): string {
   return src.startsWith("/avatars/") ? `${import.meta.env.BASE_URL}${src.slice(1)}` : src;
 }

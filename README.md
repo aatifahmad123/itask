@@ -42,13 +42,13 @@ iTask is a full-stack learning project: a small team task manager with **four ro
 
 ```
                   Browser
-                     │  http://localhost:8000/genai-dev/
+                     │  http://localhost:8000/genai-dev/itask/
                      ▼
                   ┌──────────────────────────────┐
                   │ backend  (FastAPI + Uvicorn) │  :8000
-                  │  /genai-dev/api/* → routers  │  → services → models
-                  │  /genai-dev/docs  → Swagger  │
-                  │  /genai-dev/*     → React app│  static files from backend/static
+                  │  /genai-dev/itask/api/* → routers  │  → services → models
+                  │  /genai-dev/itask/docs  → Swagger  │
+                  │  /genai-dev/itask/*     → React app│  static files from backend/static
                   └──────────────┬───────────────┘
                                  │ SQLAlchemy (sqlite3)
                                  ▼
@@ -57,8 +57,8 @@ iTask is a full-stack learning project: a small team task manager with **four ro
                   └──────────────────────────────┘
 ```
 
-- **Every URL starts with `/genai-dev`**: the app at `/genai-dev/`, the API at `/genai-dev/api/...`, Swagger at `/genai-dev/docs` (and `/genai-dev/openapi.json`). `/` redirects to `/genai-dev/`; anything else outside the prefix is a 404. The prefix is set in two places, `backend/app/core/config.py` (`BASE_PATH`) and `frontend/vite.config.ts` (`base`): change both together. Built-in avatars are stored as `/avatars/<name>.png` and the frontend adds the prefix when showing them, so stored values don't depend on it.
-- **One server.** `npm run build` in `frontend/` writes the built React app into `backend/static/`, and the backend serves those files itself (`backend/app/frontend.py`): existing files as they are (hashed `assets/` cached for a year), any other `/genai-dev/...` path gets `index.html` so React Router shows the page, and unknown `/genai-dev/api/...` paths get a JSON 404. There is no nginx and no separate frontend container. App and API share one origin, so no CORS setup is needed.
+- **Every URL starts with `/genai-dev/itask`**: the app at `/genai-dev/itask/`, the API at `/genai-dev/itask/api/...`, Swagger at `/genai-dev/itask/docs` (and `/genai-dev/itask/openapi.json`). `/` redirects to `/genai-dev/itask/`; anything else outside the prefix is a 404. The prefix is set in two places, `backend/app/core/config.py` (`BASE_PATH`) and `frontend/vite.config.ts` (`base`): change both together. Built-in avatars are stored as `/avatars/<name>.png` and the frontend adds the prefix when showing them, so stored values don't depend on it.
+- **One server.** `npm run build` in `frontend/` writes the built React app into `backend/static/`, and the backend serves those files itself (`backend/app/frontend.py`): existing files as they are (hashed `assets/` cached for a year), any other `/genai-dev/itask/...` path gets `index.html` so React Router shows the page, and unknown `/genai-dev/itask/api/...` paths get a JSON 404. There is no nginx and no separate frontend container. App and API share one origin, so no CORS setup is needed.
 - On start-up the backend container runs `alembic upgrade head` (migrations), then `python -m app.seed` (creates the Super Admin from env vars if there is none yet, otherwise does nothing), then starts the API - see `backend/entrypoint.sh`.
 - The login endpoint returns a **JWT**. The frontend stores it in `localStorage` and sends it as `Authorization: Bearer <token>` on every request. When the API answers `401` (expired / invalid token) the frontend logs out and shows "session expired" on the login page.
 
@@ -109,7 +109,7 @@ itask/
 │   │   ├── deps.py          auth / role dependencies
 │   │   ├── database.py      engine + session
 │   │   ├── main.py          FastAPI app, CORS, error handlers
-│   │   ├── frontend.py      serves the built React app from backend/static under /genai-dev/
+│   │   ├── frontend.py      serves the built React app from backend/static under /genai-dev/itask/
 │   │   ├── seed.py          creates the Super Admin from SUPER_ADMIN_* on the first start
 │   │   ├── reset_super_admin.py  break-glass: new password / email / name for the Super Admin
 │   │   └── seed_demo.py     OPTIONAL sample teams/users/tasks
@@ -125,7 +125,7 @@ itask/
 │   │   ├── hooks/           useAsync, useDebounced
 │   │   └── pages/           LoginPage, MySpacePage, ProfilePage, admin/, lead/, member/
 │   ├── public/avatars/      built-in profile avatars (fox, deer, koala, owl, shark, cat, raccoon)
-│   ├── vite.config.ts       base /genai-dev/, builds into ../backend/static, dev proxy
+│   ├── vite.config.ts       base /genai-dev/itask/, builds into ../backend/static, dev proxy
 ├── k8s/                     Kubernetes manifests
 ├── docker-compose.yml
 └── .env.example
@@ -147,9 +147,9 @@ The backend image copies `backend/static` in, so run `npm run build` again befor
 
 | What | URL |
 |---|---|
-| Web app | http://localhost:8000/genai-dev/ |
-| Swagger API docs | http://localhost:8000/genai-dev/docs |
-| Health check | http://localhost:8000/genai-dev/api/health |
+| Web app | http://localhost:8000/genai-dev/itask/ |
+| Swagger API docs | http://localhost:8000/genai-dev/itask/docs |
+| Health check | http://localhost:8000/genai-dev/itask/api/health |
 
 Log in with the `SUPER_ADMIN_EMAIL` / `SUPER_ADMIN_PASSWORD` from your `.env`. Once that works, save them somewhere safe and you can remove those lines from `.env`: they are only used on the first start.
 
@@ -230,8 +230,8 @@ uvicorn app.main:app --reload --port 8000
 ```bash
 cd frontend
 npm install
-npm run dev                   # http://localhost:5173/genai-dev/ with hot reload (proxies /genai-dev/api and /genai-dev/docs to localhost:8000)
-npm run build                 # or: build into backend/static and use the backend alone at http://localhost:8000/genai-dev/
+npm run dev                   # http://localhost:5173/genai-dev/itask/ with hot reload (proxies /genai-dev/itask/api and /genai-dev/itask/docs to localhost:8000)
+npm run build                 # or: build into backend/static and use the backend alone at http://localhost:8000/genai-dev/itask/
 ```
 Set `VITE_PROXY_TARGET` if your backend runs elsewhere.
 
@@ -255,44 +255,44 @@ SQLite can't alter most of a table in place, so Alembic runs in **batch mode** (
 
 ## API documentation
 
-Interactive docs: **http://localhost:8000/genai-dev/docs** (click *Authorize* and paste a token from `/genai-dev/api/auth/login`).
+Interactive docs: **http://localhost:8000/genai-dev/itask/docs** (click *Authorize* and paste a token from `/genai-dev/itask/api/auth/login`).
 
 All errors share one shape: `{"detail": "Human readable message"}` (validation errors also include `"errors": [{"field", "message"}]`).
 
 | Method | Endpoint | Who | Notes |
 |---|---|---|---|
-| POST | `/genai-dev/api/auth/login` | public | `{email, password}` → `{access_token, token_type, user}` (`user` includes `avatar` and `is_super_admin`) |
-| GET | `/genai-dev/api/auth/me` | any logged-in | Current user, including `avatar` and `is_super_admin` |
-| GET | `/genai-dev/api/users` | admin / lead / member | Admin: all users. Lead & member: active users of own team. Each user has `is_super_admin` (no avatars here, to keep it small) |
-| GET | `/genai-dev/api/users/stats` | admin | Dashboard counts (users, teams, admins incl. the Super Admin, leads, members, tasks) |
-| POST | `/genai-dev/api/users` | admin | `{name, email, password, role, team_id \| team_name}` - `team_name` creates the team if it doesn't exist. Only the Super Admin can create an `admin` (403 otherwise) |
-| PUT | `/genai-dev/api/users/{id}` | admin | Partial update; any of `name, email, password, role, team_id, team_name, is_active`. Editing any admin account (including your own, unless you are the Super Admin) or promoting to admin: Super Admin only (403). Your own `password` is refused (use `/genai-dev/api/me/password`). The Super Admin's account cannot be edited (400) |
-| DELETE | `/genai-dev/api/users/{id}` | admin | Also deletes tasks assigned to that user. Prefer `is_active=false` to keep history. Deleting an admin: Super Admin only (403). The Super Admin cannot be deleted (400) |
-| GET | `/genai-dev/api/teams` | any logged-in | Admin: all teams. Others: own team |
-| POST / PUT | `/genai-dev/api/teams`, `/genai-dev/api/teams/{id}` | admin | `{name}` (unique, case-insensitive) |
-| DELETE | `/genai-dev/api/teams/{id}` | admin | `409` if the team still has users |
-| GET | `/genai-dev/api/tasks` | any logged-in | Query: `search`, `status`, `assigned_to`, `team_id` (admin), `sort_by` = `assigned_date\|due_date\|created_at`, `order` = `asc\|desc`. (The UI offers `created_at` to admins only) |
-| GET | `/genai-dev/api/tasks/stats` | any logged-in | `{total, not_started, in_progress, completed, on_hold}` (counts by the status the lead sets; nothing is derived from dates) for the caller's scope |
-| GET | `/genai-dev/api/tasks/{id}` | any logged-in | `404` if the task belongs to another team |
-| POST | `/genai-dev/api/tasks` | **lead** | `{title, assigned_to, assigned_date, due_date, status, remarks}` |
-| PUT | `/genai-dev/api/tasks/{id}` | **lead** (own team) | Same body as POST |
-| PATCH | `/genai-dev/api/tasks/{id}/progress` | lead / member (own team) | `{status, remarks}` only - any other fields are ignored |
-| DELETE | `/genai-dev/api/tasks/{id}` | **lead** (own team) | |
-| GET | `/genai-dev/api/users/team-members` | lead, member | Active users of your own team, each with `avatar` (built-in path, uploaded data URL or null). Used by the Team Members page |
-| GET | `/genai-dev/api/me/notes` | any logged-in | Your own private notes `{content, updated_at}` (empty if none yet) |
-| PUT | `/genai-dev/api/me/notes` | any logged-in | `{content}` (max 20,000 chars). There is no user ID in the URL, so you can only ever reach your own notes |
-| PUT | `/genai-dev/api/me/avatar` | any logged-in | `{avatar}`: either a built-in avatar path (`/avatars/fox.png`, `deer`, `koala`, `owl`, `shark`, `cat`, `raccoon`; files in `frontend/public/avatars/`) or an uploaded `data:image/(png\|jpeg\|webp);base64,...` URL, max 200 KB decoded (the browser crops and resizes to 256x256 first). Returns your user with `avatar` |
-| DELETE | `/genai-dev/api/me/avatar` | any logged-in | Remove your photo (initials are shown instead) |
-| PUT | `/genai-dev/api/me/password` | any logged-in | `{current_password, new_password}` (min 8 chars, must differ). 400 if the current password is wrong. Works for every role, including the Super Admin. 204; logs out every session, this one included (log in again) |
-| GET | `/genai-dev/api/health` | public | Liveness check |
+| POST | `/genai-dev/itask/api/auth/login` | public | `{email, password}` → `{access_token, token_type, user}` (`user` includes `avatar` and `is_super_admin`) |
+| GET | `/genai-dev/itask/api/auth/me` | any logged-in | Current user, including `avatar` and `is_super_admin` |
+| GET | `/genai-dev/itask/api/users` | admin / lead / member | Admin: all users. Lead & member: active users of own team. Each user has `is_super_admin` (no avatars here, to keep it small) |
+| GET | `/genai-dev/itask/api/users/stats` | admin | Dashboard counts (users, teams, admins incl. the Super Admin, leads, members, tasks) |
+| POST | `/genai-dev/itask/api/users` | admin | `{name, email, password, role, team_id \| team_name}` - `team_name` creates the team if it doesn't exist. Only the Super Admin can create an `admin` (403 otherwise) |
+| PUT | `/genai-dev/itask/api/users/{id}` | admin | Partial update; any of `name, email, password, role, team_id, team_name, is_active`. Editing any admin account (including your own, unless you are the Super Admin) or promoting to admin: Super Admin only (403). Your own `password` is refused (use `/genai-dev/itask/api/me/password`). The Super Admin's account cannot be edited (400) |
+| DELETE | `/genai-dev/itask/api/users/{id}` | admin | Also deletes tasks assigned to that user. Prefer `is_active=false` to keep history. Deleting an admin: Super Admin only (403). The Super Admin cannot be deleted (400) |
+| GET | `/genai-dev/itask/api/teams` | any logged-in | Admin: all teams. Others: own team |
+| POST / PUT | `/genai-dev/itask/api/teams`, `/genai-dev/itask/api/teams/{id}` | admin | `{name}` (unique, case-insensitive) |
+| DELETE | `/genai-dev/itask/api/teams/{id}` | admin | `409` if the team still has users |
+| GET | `/genai-dev/itask/api/tasks` | any logged-in | Query: `search`, `status`, `assigned_to`, `team_id` (admin), `sort_by` = `assigned_date\|due_date\|created_at`, `order` = `asc\|desc`. (The UI offers `created_at` to admins only) |
+| GET | `/genai-dev/itask/api/tasks/stats` | any logged-in | `{total, not_started, in_progress, completed, on_hold}` (counts by the status the lead sets; nothing is derived from dates) for the caller's scope |
+| GET | `/genai-dev/itask/api/tasks/{id}` | any logged-in | `404` if the task belongs to another team |
+| POST | `/genai-dev/itask/api/tasks` | **lead** | `{title, assigned_to, assigned_date, due_date, status, remarks}` |
+| PUT | `/genai-dev/itask/api/tasks/{id}` | **lead** (own team) | Same body as POST |
+| PATCH | `/genai-dev/itask/api/tasks/{id}/progress` | lead / member (own team) | `{status, remarks}` only - any other fields are ignored |
+| DELETE | `/genai-dev/itask/api/tasks/{id}` | **lead** (own team) | |
+| GET | `/genai-dev/itask/api/users/team-members` | lead, member | Active users of your own team, each with `avatar` (built-in path, uploaded data URL or null). Used by the Team Members page |
+| GET | `/genai-dev/itask/api/me/notes` | any logged-in | Your own private notes `{content, updated_at}` (empty if none yet) |
+| PUT | `/genai-dev/itask/api/me/notes` | any logged-in | `{content}` (max 20,000 chars). There is no user ID in the URL, so you can only ever reach your own notes |
+| PUT | `/genai-dev/itask/api/me/avatar` | any logged-in | `{avatar}`: either a built-in avatar path (`/avatars/fox.png`, `deer`, `koala`, `owl`, `shark`, `cat`, `raccoon`; files in `frontend/public/avatars/`) or an uploaded `data:image/(png\|jpeg\|webp);base64,...` URL, max 200 KB decoded (the browser crops and resizes to 256x256 first). Returns your user with `avatar` |
+| DELETE | `/genai-dev/itask/api/me/avatar` | any logged-in | Remove your photo (initials are shown instead) |
+| PUT | `/genai-dev/itask/api/me/password` | any logged-in | `{current_password, new_password}` (min 8 chars, must differ). 400 if the current password is wrong. Works for every role, including the Super Admin. 204; logs out every session, this one included (log in again) |
+| GET | `/genai-dev/itask/api/health` | public | Liveness check |
 
 Status codes used: `200` OK, `201` created, `204` no content (deleted), `400` business-rule violation, `401` not logged in / bad or expired token, `403` wrong role or deactivated, `404` not found (or not in your team), `409` conflict (duplicate email/team, team not empty), `422` invalid input.
 
 Example with curl:
 ```bash
-TOKEN=$(curl -s -X POST localhost:8000/genai-dev/api/auth/login -H 'Content-Type: application/json' \
+TOKEN=$(curl -s -X POST localhost:8000/genai-dev/itask/api/auth/login -H 'Content-Type: application/json' \
   -d '{"email":"priya@itask.com","password":"Demo@12345"}' | python3 -c 'import sys,json;print(json.load(sys.stdin)["access_token"])')
-curl -s "localhost:8000/genai-dev/api/tasks?status=in_progress&sort_by=due_date&order=asc" -H "Authorization: Bearer $TOKEN"
+curl -s "localhost:8000/genai-dev/itask/api/tasks?status=in_progress&sort_by=due_date&order=asc" -H "Authorization: Bearer $TOKEN"
 ```
 
 ## How authorization works
@@ -302,7 +302,7 @@ The frontend hides buttons a role can't use, but **the API is the real gatekeepe
 1. **Authentication** - `get_current_user` (in `app/deps.py`) decodes the JWT, loads the user from the DB, and rejects missing/expired/invalid tokens and deactivated users with `401`. Because the user is reloaded on every request, deactivating someone locks them out immediately, even with an unexpired token.
    **A password change logs out every session:** each token carries the user's `token_version` (`tv` claim). Changing a password (Profile page, an admin reset, or `reset_super_admin`) increments it, so every older token is rejected with `401 "Your password was changed. Please log in again."`. That includes the tab that changed its own password: the Profile page sends you to the login page to sign in with the new password. Tokens issued before migration 0005 have no `tv` and count as version 0.
 2. **Role checks** - endpoints declare who may call them, e.g. `Depends(require_lead)` on task create/full update/delete, `require_roles(LEAD, MEMBER)` on the status/remarks update and `Depends(require_admin)` on user and team management. Wrong role → `403`.
-3. **Super Admin rules** - in `user_service`: only the Super Admin can create, edit, deactivate or delete admin accounts or promote someone to admin (`403` otherwise); a regular admin can't edit their own account either; the Super Admin's own account can't be edited or deleted in the app (`400`); nobody can set their own password through `PUT /genai-dev/api/users/{id}` (use `PUT /genai-dev/api/me/password`).
+3. **Super Admin rules** - in `user_service`: only the Super Admin can create, edit, deactivate or delete admin accounts or promote someone to admin (`403` otherwise); a regular admin can't edit their own account either; the Super Admin's own account can't be edited or deleted in the app (`400`); nobody can set their own password through `PUT /genai-dev/itask/api/users/{id}` (use `PUT /genai-dev/itask/api/me/password`).
 4. **Team isolation** - `task_service._scope_team_id()` adds `WHERE team_id = <your team>` to every task query for leads and members. A task from another team behaves as if it doesn't exist (`404`), so its existence isn't leaked.
 5. **Assignment rules** - a lead can only assign to an **active, non-admin user of their own team** (`_validate_assignee`), otherwise `400`.
 6. **Guard rails** - admins can't delete, deactivate or demote themselves; leads/members must always belong to a team and admins never do (any team sent for an admin is ignored); due date can't be before assigned date (validated in Pydantic **and** a DB `CHECK` constraint).
@@ -314,7 +314,7 @@ The frontend hides buttons a role can't use, but **the API is the real gatekeepe
 
 ```bash
 # against Docker Compose
-python3 backend/scripts/smoke_test.py http://localhost:8000/genai-dev <admin email> <admin password>
+python3 backend/scripts/smoke_test.py http://localhost:8000/genai-dev/itask <admin email> <admin password>
 # → 59 passed, 0 failed
 ```
 Any admin works (it only creates leads, members and teams). The email and password can also come from the `SUPER_ADMIN_EMAIL` / `SUPER_ADMIN_PASSWORD` environment variables.

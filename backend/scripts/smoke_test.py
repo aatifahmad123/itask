@@ -3,7 +3,7 @@
 Usage:
     python scripts/smoke_test.py [BASE_URL] [SUPER_ADMIN_EMAIL] [SUPER_ADMIN_PASSWORD]
 
-BASE_URL includes the /genai-dev prefix. Defaults: http://localhost:8000/genai-dev, then SUPER_ADMIN_EMAIL / SUPER_ADMIN_PASSWORD from the environment
+BASE_URL includes the /genai-dev/itask prefix. Defaults: http://localhost:8000/genai-dev/itask, then SUPER_ADMIN_EMAIL / SUPER_ADMIN_PASSWORD from the environment
 (there is no built-in password: pass it as an argument or set SUPER_ADMIN_PASSWORD).
 Creates throw-away teams/users/tasks with a random suffix, then cleans them up.
 Uses only the Python standard library.
@@ -16,7 +16,7 @@ import urllib.error
 import urllib.request
 from datetime import date, timedelta
 
-BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8000/genai-dev").rstrip("/")
+BASE = (sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8000/genai-dev/itask").rstrip("/")
 SUPER_ADMIN_EMAIL = sys.argv[2] if len(sys.argv) > 2 else os.environ.get("SUPER_ADMIN_EMAIL", "admin@itask.com")
 SUPER_ADMIN_PASSWORD = sys.argv[3] if len(sys.argv) > 3 else os.environ.get("SUPER_ADMIN_PASSWORD")
 if not SUPER_ADMIN_PASSWORD:

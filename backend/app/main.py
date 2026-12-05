@@ -1,6 +1,6 @@
-"""iTask entry point: the API and the built frontend, all under settings.BASE_PATH (/genai-dev).
+"""iTask entry point: the API and the built frontend, all under settings.BASE_PATH (/genai-dev/itask).
 
-/genai-dev/api/... = API, /genai-dev/docs = Swagger UI, everything else under /genai-dev/ = the React app
+/genai-dev/itask/api/... = API, /genai-dev/itask/docs = Swagger UI, everything else under /genai-dev/itask/ = the React app
 (static files from backend/static, built with `npm run build` in frontend/; see app/frontend.py).
 """
 from fastapi import APIRouter, FastAPI, Request, status
@@ -55,7 +55,7 @@ async def validation_error_handler(_: Request, exc: RequestValidationError):
     )
 
 
-# All routers keep their own "/api/..." prefix and are mounted under BASE: /genai-dev/api/...
+# All routers keep their own "/api/..." prefix and are mounted under BASE: /genai-dev/itask/api/...
 root = APIRouter(prefix=BASE)
 for module in (auth, users, teams, tasks, me):
     root.include_router(module.router)

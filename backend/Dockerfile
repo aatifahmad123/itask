@@ -1,7 +1,9 @@
 # iTask: the API and the built frontend in one image, on the server's required Python base image.
-# Build the frontend FIRST (it writes backend/static, which this image serves):
-#   cd frontend && npm install && npm run build
-# then:  docker compose up --build    (or: docker build -t itask-backend:latest ./backend)
+# Needs, inside backend/ (the build context):
+#   static/  the built frontend:   cd frontend && npm install && npm run build
+#   wheels/  every dependency as a wheel:   ./download_wheels.sh   (or: cd backend && sh wheels-curl.sh)
+# Then:  docker compose up --build    (or: docker build -t itask-backend:latest ./backend)
+# The build needs no internet: packages come only from wheels/.
 FROM codescan-v2-base:latest
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -15,11 +17,20 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 USER root
 WORKDIR /app
 
+# Install offline from backend/wheels: --no-index = never contact PyPI. The wheels are mounted for this step
+# only, so they don't end up in the image.
 COPY requirements.txt .
-RUN python -m pip install -r requirements.txt
+RUN --mount=type=bind,source=wheels,target=/tmp/wheels \
+    { ls /tmp/wheels/*.whl >/dev/null 2>&1 \
+      || { echo "backend/wheels has no .whl files: run ./download_wheels.sh first." >&2; exit 1; }; } \
+    && python -m pip install --no-index --find-links /tmp/wheels -r requirements.txt
 
-# Includes static/: the built frontend, served at /genai-dev/itask/ (app/frontend.py).
-COPY . .
+# The app itself. static/ is the built frontend, served at /genai-dev/itask/ (app/frontend.py).
+COPY alembic.ini entrypoint.sh ./
+COPY alembic ./alembic
+COPY app ./app
+COPY scripts ./scripts
+COPY static ./static
 
 # Stop here if the frontend wasn't built, instead of shipping an image without the app.
 RUN test -f static/index.html \

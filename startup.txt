@@ -6,7 +6,8 @@ Prerequisite: Docker Desktop must be running.
 From the project root (the folder containing docker-compose.yml), run:
 
     cd frontend && npm install && npm run build && cd ..     # builds the app into backend/static
-    docker compose up --build
+    ./download_wheels.sh                                     # Python packages into backend/wheels (needs internet)
+    docker compose up --build                                # installs from backend/wheels only, no internet
 
 Then open:
     App:       http://localhost:8000/genai-dev/itask/

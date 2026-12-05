@@ -116,7 +116,8 @@ itask/
 │   ├── alembic/             migrations (0001_initial_schema.py, 0002_user_notes.py, 0003_user_avatar.py, 0004_super_admin_flag.py, 0005_token_version.py)
 │   ├── scripts/smoke_test.py  end-to-end API permission tests
 │   ├── static/              the BUILT frontend (output of `npm run build` in frontend/); don't edit by hand
-│   ├── Dockerfile           the server image; copies static/ in (build the frontend first)
+│   ├── Dockerfile           the server image; installs from wheels/ (offline), copies static/ in
+│   ├── wheels/              Python packages as wheel files (./download_wheels.sh); wheels-curl.sh = the curl commands
 │   ├── entrypoint.sh, requirements.txt, alembic.ini
 ├── frontend/
 │   ├── src/
@@ -142,8 +143,10 @@ itask/
 cd itask
 cp .env.example .env          # then edit .env: set passwords, JWT secret and the first-start Super Admin login
 (cd frontend && npm install && npm run build)    # builds the app into backend/static
+./download_wheels.sh                             # every Python package as a wheel, into backend/wheels
 docker compose up --build
 ```
+The image installs Python packages **only** from `backend/wheels` (`pip install --no-index --find-links`), so the build needs no internet. The wheels are mounted just for that step (BuildKit `RUN --mount`, the default in current Docker) and are not left in the image. Run `./download_wheels.sh` again after changing `requirements.txt`; it builds wheels for Python 3.12 on x86_64 Linux by default (see its header to match another server). An empty `backend/wheels` stops the build with a message.
 The image copies `backend/static` in, so run `npm run build` again before rebuilding whenever the frontend changes (the build stops with an error if `backend/static` is missing). Node.js is only needed where you build the frontend, not on the server. Without Compose: `docker build -t itask-backend:latest ./backend`.
 
 | What | URL |

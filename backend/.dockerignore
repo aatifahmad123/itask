@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.pytest_cache/
+# Local SQLite database and downloaded wheels (static/ IS needed: it's the built frontend).
+data/
+*.db
+*.db-wal
+*.db-shm
+wheels/

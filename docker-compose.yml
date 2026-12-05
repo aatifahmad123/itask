@@ -1,12 +1,11 @@
-# Start:  docker compose up --build   (the image build also builds the frontend; no local Node.js needed)
+# First build the frontend into backend/static:  cd frontend && npm install && npm run build
+# Then start:  docker compose up --build
 # App: http://localhost:8000/genai-dev/itask/   API docs: http://localhost:8000/genai-dev/itask/docs
 # The backend serves the API and the built frontend. Every URL starts with /genai-dev/itask.
 
 services:
   backend:
-    build:
-      context: .                      # project root: the image builds frontend/ and backend/
-      dockerfile: backend/Dockerfile
+    build: ./backend                  # copies backend/static (the built frontend) into the image
     image: itask-backend:latest
     restart: unless-stopped
     environment:

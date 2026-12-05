@@ -5,15 +5,14 @@ Prerequisite: Docker Desktop must be running.
 
 From the project root (the folder containing docker-compose.yml), run:
 
-    cd frontend && npm install && npm run build && cd ..     # builds the app into backend/static
-    docker compose up --build
+    docker compose up --build      # builds the frontend and the backend into one image, then starts it
 
 Then open:
     App:       http://localhost:8000/genai-dev/itask/
     API docs:  http://localhost:8000/genai-dev/itask/docs
 
 The backend serves both the API and the built frontend. Every URL starts with /genai-dev/itask.
-After changing the frontend, run "npm run build" again, then "docker compose up --build".
+After changing any code, run "docker compose up --build" again. No local Node.js is needed.
 
 Log in as the Super Admin. On the very first start (empty database) it is created from
 SUPER_ADMIN_EMAIL / SUPER_ADMIN_PASSWORD in .env; after that those lines are not used and can be removed.

@@ -58,7 +58,7 @@ iTask is a full-stack learning project: a small team task manager with **four ro
 ```
 
 - **Every URL starts with `/genai-dev/itask`**: the app at `/genai-dev/itask/`, the API at `/genai-dev/itask/api/...`, Swagger at `/genai-dev/itask/docs` (and `/genai-dev/itask/openapi.json`). `/` redirects to `/genai-dev/itask/`; anything else outside the prefix is a 404. The prefix is set in two places, `backend/app/core/config.py` (`BASE_PATH`) and `frontend/vite.config.ts` (`base`): change both together. Built-in avatars are stored as `/avatars/<name>.png` and the frontend adds the prefix when showing them, so stored values don't depend on it.
-- **One server.** `npm run build` in `frontend/` writes the built React app into `backend/static/`, and the backend serves those files itself (`backend/app/frontend.py`): existing files as they are (hashed `assets/` cached for a year), any other `/genai-dev/itask/...` path gets `index.html` so React Router shows the page, and unknown `/genai-dev/itask/api/...` paths get a JSON 404. There is no nginx and no separate frontend container. App and API share one origin, so no CORS setup is needed.
+- **One server, one image.** `backend/Dockerfile` has two stages: a Node stage runs `npm run build` (the React app, written to `backend/static/`), then the Python stage copies that into `/app/static` next to the API. The final image has no Node.js. The backend serves those files itself (`backend/app/frontend.py`): existing files as they are (hashed `assets/` cached for a year), any other `/genai-dev/itask/...` path gets `index.html` so React Router shows the page, and unknown `/genai-dev/itask/api/...` paths get a JSON 404. There is no nginx and no separate frontend container. App and API share one origin, so no CORS setup is needed.
 - On start-up the backend container runs `alembic upgrade head` (migrations), then `python -m app.seed` (creates the Super Admin from env vars if there is none yet, otherwise does nothing), then starts the API - see `backend/entrypoint.sh`.
 - The login endpoint returns a **JWT**. The frontend stores it in `localStorage` and sends it as `Authorization: Bearer <token>` on every request. When the API answers `401` (expired / invalid token) the frontend logs out and shows "session expired" on the login page.
 
@@ -115,8 +115,9 @@ itask/
 │   │   └── seed_demo.py     OPTIONAL sample teams/users/tasks
 │   ├── alembic/             migrations (0001_initial_schema.py, 0002_user_notes.py, 0003_user_avatar.py, 0004_super_admin_flag.py, 0005_token_version.py)
 │   ├── scripts/smoke_test.py  end-to-end API permission tests
-│   ├── static/              the BUILT frontend (output of `npm run build` in frontend/); don't edit by hand
-│   ├── Dockerfile, entrypoint.sh, requirements.txt, alembic.ini
+│   ├── static/              the BUILT frontend (output of `npm run build` in frontend/); generated, not in the image build context
+│   ├── Dockerfile           stage 1 builds the frontend (Node), stage 2 is the server; build context = project root
+│   ├── entrypoint.sh, requirements.txt, alembic.ini
 ├── frontend/
 │   ├── src/
 │   │   ├── api/             axios client + typed API functions
@@ -140,10 +141,9 @@ itask/
 ```bash
 cd itask
 cp .env.example .env          # then edit .env: set passwords, JWT secret and the first-start Super Admin login
-(cd frontend && npm install && npm run build)    # builds the app into backend/static
-docker compose up --build
+docker compose up --build     # builds the frontend AND the backend into one image, then starts it
 ```
-The backend image copies `backend/static` in, so run `npm run build` again before rebuilding the image whenever the frontend changes. The server itself needs no Node.js.
+The frontend is built inside the image (first stage of `backend/Dockerfile`), so you don't need Node.js locally; run `docker compose up --build` again after any code change. Without Compose, build from the project root: `docker build -f backend/Dockerfile -t itask-backend:latest .` (the root `.dockerignore` sends only `backend/` and `frontend/`, never `.env`, `node_modules` or a local database).
 
 | What | URL |
 |---|---|

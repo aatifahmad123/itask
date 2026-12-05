@@ -1,0 +1,23 @@
+# Build context is the project root (see backend/Dockerfile). Send only backend/ and frontend/ ...
+*
+!backend/
+!frontend/
+
+# ... and leave out what is local, generated or secret.
+**/.env
+**/.DS_Store
+**/__pycache__/
+**/*.pyc
+**/.venv/
+**/venv/
+**/.pytest_cache/
+**/node_modules/
+frontend/dist/
+# Built inside the image (stage 1); a local copy could be stale.
+backend/static/
+# Local SQLite database and downloaded wheels.
+backend/data/
+**/*.db
+**/*.db-wal
+**/*.db-shm
+backend/wheels/
